@@ -1,0 +1,26 @@
+{
+  "name": "auto-uploader",
+  "version": "1.0.0",
+  "description": "Drop a video + thumbnail in a folder, AI handles the rest, auto-uploads to YouTube.",
+  "main": "server/index.js",
+  "type": "commonjs",
+  "scripts": {
+    "build:css": "sass public/scss/main.scss public/style.css --no-source-map",
+    "watch:css": "sass --watch public/scss/main.scss public/style.css --no-source-map",
+    "prestart": "npm run build:css",
+    "start": "node server/index.js"
+  },
+  "devDependencies": {
+    "sass": "^1.77.8"
+  },
+  "dependencies": {
+    "express": "^4.19.2",
+    "multer": "^1.4.5-lts.1",
+    "chokidar": "^3.6.0",
+    "better-sqlite3": "^11.3.0",
+    "googleapis": "^140.0.1",
+    "dotenv": "^16.4.5",
+    "node-cron": "^3.0.3",
+    "fluent-ffmpeg": "^2.1.3"
+  }
+}

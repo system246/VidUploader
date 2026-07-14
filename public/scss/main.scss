@@ -1,0 +1,598 @@
+// ============================================================
+// Design tokens
+// A solo creator's control room: quiet paper background, ink
+// text, one confident "signal" blue tying back to broadcasting/
+// publishing. Status states read like studio tally lights.
+// ============================================================
+
+$paper:      #F6F4EF;
+$surface:    #FFFFFF;
+$ink:        #1C1E24;
+$ink-soft:   #6E7178;
+$line:       #E4E1D8;
+
+$signal:     #2F4EE0; // primary accent — actions, active account
+$live:       #E2A33D; // in-progress / uploading
+$done:       #1E8E63; // completed
+$fail:       #C13F3F; // failed
+
+$radius:     10px;
+$radius-sm:  6px;
+
+$font-display: 'Space Grotesk', 'Segoe UI', sans-serif;
+$font-body:    'Inter', 'Segoe UI', sans-serif;
+$font-mono:    'IBM Plex Mono', ui-monospace, monospace;
+
+@mixin card {
+  background: $surface;
+  border: 1px solid $line;
+  border-radius: $radius;
+}
+
+// ============================================================
+// Base
+// ============================================================
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  font-family: $font-body;
+  background: $paper;
+  color: $ink;
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+h1, h2, h3 {
+  font-family: $font-display;
+  font-weight: 600;
+  margin: 0;
+  letter-spacing: -0.01em;
+}
+
+// ============================================================
+// Main content / table
+// ============================================================
+
+main {
+  padding: 32px 28px;
+  max-width: 1080px;
+  margin: 0 auto;
+}
+
+#tableWrap { @include card; overflow: hidden; }
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+th, td {
+  text-align: left;
+  padding: 14px 18px;
+  border-bottom: 1px solid $line;
+  vertical-align: middle;
+}
+
+th {
+  color: $ink-soft;
+  font-family: $font-mono;
+  font-weight: 500;
+  font-size: 10.5px;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  background: rgba($paper, 0.6);
+}
+
+tr:last-child td { border-bottom: none; }
+
+tbody tr {
+  cursor: pointer;
+  transition: background 0.12s ease;
+  &:hover { background: rgba($signal, 0.04); }
+}
+
+// ============================================================
+// Empty state
+// ============================================================
+
+#emptyState {
+  @include card;
+  text-align: center;
+  padding: 56px 24px;
+  color: $ink-soft;
+
+  svg { color: rgba($ink-soft, 0.4); margin-bottom: 4px; }
+
+  h3 {
+    font-size: 16px;
+    color: $ink;
+    margin-top: 14px;
+  }
+
+  p {
+    font-size: 13.5px;
+    margin: 8px 0 20px;
+
+    code {
+      font-family: $font-mono;
+      background: $paper;
+      padding: 2px 6px;
+      border-radius: 4px;
+      font-size: 12px;
+    }
+  }
+}
+
+// ============================================================
+// Pipeline stepper — the signature element. A compact version
+// lives in each table row; a larger labeled version shows in
+// the detail panel. Modeled on deployment-pipeline views
+// (think Vercel/GitHub Actions): filled = done, pulsing ring =
+// current, hollow = upcoming, a plain "failed" tag replaces it
+// entirely when a run didn't make it through.
+// ============================================================
+
+$step-labels: ('detected': 'Queued', 'validating': 'Validate', 'reading_metadata': 'Metadata',
+               'seo_check': 'SEO', 'scheduling': 'Schedule', 'uploading': 'Upload', 'completed': 'Live');
+
+.stepper {
+  display: flex;
+  align-items: center;
+}
+
+.step-dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  border: 1.5px solid $line;
+  background: $surface;
+  flex-shrink: 0;
+  position: relative;
+}
+
+.step-line {
+  width: 16px;
+  height: 1.5px;
+  background: $line;
+  flex-shrink: 0;
+}
+
+.step-dot.is-done {
+  background: $done;
+  border-color: $done;
+}
+.step-line.is-done { background: $done; }
+
+.step-dot.is-current {
+  background: $live;
+  border-color: $live;
+  animation: pulse-ring 1.6s ease-out infinite;
+}
+
+.failed-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-family: $font-mono;
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  font-weight: 500;
+  color: $fail;
+
+  &::before {
+    content: '';
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: $fail;
+  }
+}
+
+.scheduled-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-family: $font-mono;
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  font-weight: 500;
+  color: $signal;
+
+  &::before {
+    content: '';
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: $signal;
+  }
+}
+
+@keyframes pulse-ring {
+  0%   { box-shadow: 0 0 0 0 rgba($live, 0.5); }
+  70%  { box-shadow: 0 0 0 6px rgba($live, 0); }
+  100% { box-shadow: 0 0 0 0 rgba($live, 0); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .step-dot.is-current { animation: none !important; }
+}
+
+// Larger labeled stepper for the detail panel
+.stepper-large {
+  display: flex;
+  justify-content: space-between;
+  margin: 6px 0 22px;
+  padding: 16px 4px;
+  background: $paper;
+  border-radius: $radius-sm;
+
+  .step-large {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+    flex: 1;
+    position: relative;
+
+    &:not(:last-child)::after {
+      content: '';
+      position: absolute;
+      top: 5px;
+      left: 55%;
+      width: 90%;
+      height: 1.5px;
+      background: $line;
+    }
+    &.is-done:not(:last-child)::after { background: $done; }
+
+    .dot {
+      width: 11px;
+      height: 11px;
+      border-radius: 50%;
+      border: 1.5px solid $line;
+      background: $surface;
+      z-index: 1;
+    }
+    &.is-done .dot { background: $done; border-color: $done; }
+    &.is-current .dot { background: $live; border-color: $live; animation: pulse-ring 1.6s ease-out infinite; }
+
+    .label {
+      font-family: $font-mono;
+      font-size: 10px;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+      color: $ink-soft;
+    }
+    &.is-done .label, &.is-current .label { color: $ink; }
+  }
+}
+
+// ============================================================
+// Custom dropdown (account switcher + upload form account picker)
+// ============================================================
+
+.dropdown {
+  position: relative;
+}
+
+.dropdown-trigger {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  font-weight: 500;
+  border-color: rgba($signal, 0.3);
+  color: $ink;
+
+  svg { color: $ink-soft; margin-left: 2px; }
+}
+
+.dropdown-menu {
+  display: none;
+  position: absolute;
+  top: calc(100% + 6px);
+  left: 0;
+  min-width: 100%;
+  background: $surface;
+  border: 1px solid $line;
+  border-radius: $radius-sm;
+  box-shadow: 0 10px 30px rgba($ink, 0.12);
+  z-index: 20;
+  overflow: hidden;
+
+  &.is-open { display: block; }
+
+  .dropdown-item {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    padding: 10px 14px;
+    font-size: 13.5px;
+    white-space: nowrap;
+    cursor: pointer;
+
+    &:hover { background: $paper; }
+  }
+}
+
+// ============================================================
+// Header
+// ============================================================
+
+header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 18px 28px;
+  background: $surface;
+  border-bottom: 1px solid $line;
+
+  h1 {
+    font-size: 19px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+
+    &::before {
+      content: '';
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: $signal;
+      box-shadow: 0 0 0 4px rgba($signal, 0.15);
+    }
+  }
+}
+
+.header-right {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+}
+
+// ============================================================
+// Form controls
+// ============================================================
+
+select, input, textarea, button {
+  font-family: $font-body;
+  font-size: 13.5px;
+  padding: 9px 14px;
+  border-radius: $radius-sm;
+  border: 1px solid $line;
+  background: $surface;
+  color: $ink;
+}
+
+textarea { font-family: $font-body; resize: vertical; }
+
+button {
+  cursor: pointer;
+  font-weight: 500;
+  transition: transform 0.08s ease, opacity 0.15s ease;
+  &:active { transform: scale(0.97); }
+  &:hover { opacity: 0.85; }
+}
+
+button.primary {
+  background: $signal;
+  color: #fff;
+  border: none;
+}
+
+// ============================================================
+// Overlays / modals
+// ============================================================
+
+.overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba($ink, 0.45);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 10;
+}
+
+.panel {
+  background: $surface;
+  border-radius: $radius;
+  padding: 28px;
+  width: 480px;
+  max-height: 80vh;
+  overflow-y: auto;
+  position: relative;
+  box-shadow: 0 20px 60px rgba($ink, 0.18);
+
+  h2 { margin-bottom: 20px; font-size: 17px; }
+  h3 { font-size: 13px; color: $ink-soft; margin: 20px 0 10px; text-transform: uppercase; letter-spacing: 0.04em; }
+}
+
+.close {
+  position: absolute;
+  top: 20px;
+  right: 20px;
+  border: none;
+  background: none;
+  font-size: 20px;
+  color: $ink-soft;
+  padding: 4px 8px;
+}
+
+#uploadForm, #newAccountForm {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+
+  label {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    font-size: 12.5px;
+    color: $ink-soft;
+    font-weight: 500;
+  }
+}
+
+.required-tag, .optional-tag {
+  font-family: $font-mono;
+  font-size: 9.5px;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  font-weight: 500;
+  margin-left: 6px;
+}
+.required-tag { color: $live; }
+.optional-tag { color: $ink-soft; opacity: 0.8; font-weight: 400; }
+
+.field-row {
+  display: flex;
+  gap: 14px;
+
+  label { flex: 1; }
+}
+
+.dropzone-row {
+  display: flex;
+  gap: 12px;
+}
+
+.dropzone {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 20px 10px;
+  border: 1.5px dashed $line;
+  border-radius: $radius-sm;
+  cursor: pointer;
+  color: $ink-soft;
+  text-align: center;
+  transition: border-color 0.15s ease, color 0.15s ease;
+
+  svg { color: $ink-soft; }
+
+  &:hover {
+    border-color: $signal;
+    color: $signal;
+    svg { color: $signal; }
+  }
+
+  span {
+    font-size: 12px;
+    font-weight: 500;
+    word-break: break-all;
+  }
+}
+
+#detailBody p {
+  margin: 6px 0;
+  font-size: 13.5px;
+  strong { color: $ink-soft; font-weight: 500; margin-right: 4px; }
+}
+
+#detailLogs {
+  list-style: none;
+  padding: 0;
+  font-size: 12.5px;
+  font-family: $font-mono;
+
+  li {
+    padding: 8px 0;
+    border-bottom: 1px solid $line;
+    &:last-child { border-bottom: none; }
+
+    strong { color: $signal; }
+    span { color: $ink-soft; }
+  }
+}
+
+.account-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 10px 0;
+  border-bottom: 1px solid $line;
+  font-size: 13.5px;
+
+  &:last-child { border-bottom: none; }
+}
+
+.account-meta {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.account-id {
+  font-family: $font-mono;
+  font-size: 11px;
+  background: $paper;
+  padding: 3px 8px;
+  border-radius: 4px;
+  cursor: pointer;
+  color: $ink-soft;
+  transition: background 0.12s ease, color 0.12s ease;
+
+  &:hover { background: rgba($signal, 0.1); color: $signal; }
+}
+
+.conn-status {
+  font-size: 11px;
+  color: $ink-soft;
+  font-family: $font-mono;
+}
+
+.dropzone.is-dragover {
+  border-color: $signal;
+  color: $signal;
+  background: rgba($signal, 0.05);
+  svg { color: $signal; }
+}
+
+.platform-toggle {
+  display: flex;
+  gap: 8px;
+}
+
+.platform-btn {
+  flex: 1;
+  padding: 9px 12px;
+  font-size: 13px;
+  border-radius: $radius-sm;
+  border: 1px solid $line;
+  background: $surface;
+  color: $ink-soft;
+  font-weight: 500;
+
+  &.is-active {
+    background: rgba($signal, 0.08);
+    border-color: $signal;
+    color: $signal;
+  }
+}
+
+.platform-tag {
+  font-family: $font-mono;
+  font-size: 9.5px;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: $ink-soft;
+  background: $paper;
+  padding: 2px 7px;
+  border-radius: 4px;
+  margin-left: 8px;
+}
+
+.account-swatch {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  display: inline-block;
+  margin-right: 9px;
+}
